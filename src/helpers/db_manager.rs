@@ -11,7 +11,7 @@ pub async fn connect_with_pool() -> anyhow::Result<bb8::Pool<ConnectionManager>>
         .build(connection)
         .await?;
 
-    return Ok(pool);
+    Ok(pool)
 }
 
 pub async fn read(query: &str, param: &[&dyn tiberius::ToSql]) -> anyhow::Result<Vec<Row>> {
@@ -27,7 +27,7 @@ pub async fn read(query: &str, param: &[&dyn tiberius::ToSql]) -> anyhow::Result
         .flatten()
         .collect::<Vec<Row>>();
 
-    return Ok(result);
+    Ok(result)
 }
 
 pub async fn write(
@@ -39,5 +39,15 @@ pub async fn write(
 
     let result = conn.execute(query, param).await?;
 
-    return Ok(result);
+    Ok(result)
+}
+
+pub async fn write_with_return(
+    query: &str,
+    param: &[&dyn tiberius::ToSql],
+) -> anyhow::Result<Option<Row>> {
+    let pool = connect_with_pool().await?;
+    let mut conn = pool.get().await?;
+    let result = conn.query(query, param).await?.into_row().await?;
+    Ok(result)
 }

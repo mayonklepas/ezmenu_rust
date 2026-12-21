@@ -6,49 +6,50 @@ use actix_web::{Responder, delete, get, post, put, web};
 
 #[get("")]
 async fn read_all() -> impl Responder {
-    let result = serv::read_all().await;
-    if result.is_err() {
-        return response::failed(result.err().unwrap());
+    match serv::read_all().await {
+        Ok(result) => response::success(result),
+        Err(err) => response::failed(err),
     }
-    response::success(result.unwrap())
 }
 
-#[get("/{pm_name}")]
-async fn read_by_id(pm_name: web::Path<String>) -> impl Responder {
-    let result = serv::read_by_id(pm_name.into_inner().as_str()).await;
-
-    if result.is_err() {
-        return response::failed(result.err().unwrap());
+#[get("/{id}")]
+async fn read_by_id(mn_name: web::Path<String>, mn_seq: web::Path<u8>) -> impl Responder {
+    match serv::read_by_id(&mn_name.into_inner(), mn_seq.into_inner()).await {
+        Ok(result) => response::success(result),
+        Err(err) => response::failed(err),
     }
-    response::success(result.unwrap())
 }
 
 #[post("")]
 async fn create(menu: web::Json<menus>) -> impl Responder {
-    let result = serv::create(menu.into_inner()).await;
-
-    if result.is_err() {
-        return response::failed(result.err().unwrap());
+    match serv::create(menu.into_inner()).await {
+        Ok(result) => response::success(result),
+        Err(err) => response::failed(err),
     }
-    response::success(serv::read_last().await.unwrap())
 }
 
-#[put("/{pm_name}")]
-async fn update(menu: web::Json<menus>, pm_name: web::Path<String>) -> impl Responder {
-    let result = serv::update(menu.into_inner(), pm_name.into_inner().as_str()).await;
-
-    if result.is_err() {
-        return response::failed(result.err().unwrap());
+#[put("/{id}")]
+async fn update(
+    menu: web::Json<menus>,
+    mn_name: web::Path<String>,
+    mn_seq: web::Path<u8>,
+) -> impl Responder {
+    match serv::update(
+        menu.into_inner(),
+        &mn_name.into_inner(),
+        mn_seq.into_inner(),
+    )
+    .await
+    {
+        Ok(result) => response::success(result),
+        Err(err) => response::failed(err),
     }
-    response::success(serv::read_last().await.unwrap())
 }
 
-#[delete("/{pm_name}")]
-async fn delete(pm_name: web::Path<String>) -> impl Responder {
-    let result = serv::delete(pm_name.into_inner().as_str()).await;
-
-    if result.is_err() {
-        return response::failed(result.err().unwrap());
+#[delete("/{id}")]
+async fn delete(mn_name: web::Path<String>, mn_seq: web::Path<u8>) -> impl Responder {
+    match serv::delete(&mn_name.into_inner(), mn_seq.into_inner()).await {
+        Ok(result) => response::success(result),
+        Err(err) => response::failed(err),
     }
-    response::success(serv::read_last().await.unwrap())
 }

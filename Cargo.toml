@@ -5,10 +5,17 @@ edition = "2024"
 
 [dependencies]
 actix-web = "4"
-tiberius = { version = "0.12" , features = ["chrono"] }
+tiberius = { version = "0.12", features = ["chrono"] }
 bb8 = "0.9"
 bb8-tiberius = "0.16"
-anyhow = "1.0" 
+anyhow = "1.0"
 serde_json = "1.0.138"
 chrono = { version = "0.4", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
+log = "0.4.29"
+aes-gcm = "0.10"
+base64 = "0.22"
+env_logger = "0.11.13"
+
+[env]
+UST_LIB_BACKTRACE = "1"
